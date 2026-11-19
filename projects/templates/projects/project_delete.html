@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project-delete</title>
+</head>
+<body>
+
+    <h1>Project Delete</h1>
+
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <p>Do you want to delete {{ project.name }}?</p>
+
+        <button type="submit">Confirm Delete</button>
+    </form>
+
+    <a href="{% url 'project_detail' project.id %}">
+        Cancel
+    </a>
+
+    
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task-Delete</title>
+</head>
+<body>
+    
+    <h1>Task Delete</h1>
+
+    <form action="" method="POST">
+        {% csrf_token %}
+
+        <p>Do you Want to delete {{ task.title }} ??</p>
+
+        <button type="submit">Confirm Delete</button>
+    </form>
+
+    <a href="{% url 'list_task' task.project.id %}">Cancel</a>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Projects | TaskFlow</title>
+</head>
+<body>
+
+    <h1>My Projects</h1>
+
+    <a href="{% url 'create_project' %}">Create New Project</a>
+
+    {% for project in projects %}
+
+        <a href="{% url 'project_detail' project.id %}"><h2>{{ project.name }}</h2></a>
+        <p>{{ project.description }}</p><br>
+
+        <a href="{% url 'project_update' project.id %}"><button>Edit</button></a>
+
+        <a href="{% url 'project_delete' project.id %}"><button>Delete</button></a>
+
+
+    {% empty %}
+
+        <p>You haven't created any projects yet.</p><br>
+
+
+    {% endfor %}
+
+</body>
+</html> 

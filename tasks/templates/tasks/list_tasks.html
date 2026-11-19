@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>List-Tasks</title>
+</head>
+<body>
+    <h1>{{ project.name }}</h1>
+    <br>
+
+    {% for task in project_tasks %}
+
+        Task Title : {{ task.title }} <br>
+
+        Task Description : {{ task.description}} <br>
+
+        Task Status : {{ task.status}} <br>
+
+        Task Priority : {{ task.priority }} <br>
+
+        Task Due_date : {{ task.due_date|date:"d M Y"|default:"No due date" }} <br><br>
+
+
+        <a href="{% url 'task_update' task.id %}"><button type="submit">Update</button></a>
+
+        <a href="{% url 'task_delete' task.id %}"><Button>Delete</Button></a>
+        
+        <br><br>
+
+    
+    {% empty %}
+
+        <p>No Tasks available</p>
+
+
+    {% endfor %}
+</body>
+</html>
