@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account | TaskFlow{% endblock %}
+
+{% block auth_content %}
+<h2 style="margin-top: 0.25rem; margin-bottom: 0.5rem;">Create your TaskFlow account</h2>
+<p class="muted" style="margin-bottom: 1.25rem;">Start organizing projects and deadlines.</p>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+                <span class="help-text">{{ field.help_text }}</span>
+            {% endif %}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Create Account</button>
+</form>
+
+<p class="muted" style="margin-top: 1.25rem; text-align: center;">
+    Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a>
+</p>
+{% endblock %}

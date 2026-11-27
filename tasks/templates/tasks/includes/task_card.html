@@ -1,0 +1,59 @@
+<div class="card" style="margin-bottom: 1rem;">
+    <div class="card-header" style="margin-bottom: 0.6rem;">
+        <div>
+            <strong style="font-size: 1.02rem;">{{ task.title }}</strong>
+            <div style="display: flex; gap: 0.45rem; align-items: center; margin-top: 0.35rem; flex-wrap: wrap;">
+                {% if show_project %}
+                    <a href="{% url 'project_detail' task.project.id %}" class="badge" style="background: #EEF2FF; color: #3730A3;">
+                        {{ task.project.name }}
+                    </a>
+                {% endif %}
+                <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+                <span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }} Priority</span>
+                {% if task.is_overdue %}
+                    <span class="badge badge-overdue">Overdue &middot; {{ task.due_date|date:"d M Y" }}</span>
+                {% elif task.is_due_today %}
+                    <span class="badge badge-today">Due Today</span>
+                {% elif task.is_due_soon %}
+                    <span class="badge badge-soon">Due Soon &middot; {{ task.due_date|date:"d M Y" }}</span>
+                {% else %}
+                    <span class="muted">Due: {{ task.due_date|date:"d M Y"|default:"No due date" }}</span>
+                {% endif %}
+            </div>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'task_update' task.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-secondary btn-sm">Edit</a>
+            <a href="{% url 'task_delete' task.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-danger btn-sm">Delete</a>
+        </div>
+    </div>
+
+    {% if task.description %}
+        <p class="muted" style="margin: 0 0 0.85rem;">{{ task.description }}</p>
+    {% endif %}
+
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+        <form method="post" action="{% url 'update_task_status' task.id %}" style="display: flex; gap: 0.5rem; align-items: center;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label for="status-{{ task.id }}" class="muted" style="margin: 0;">Status:</label>
+            <select id="status-{{ task.id }}" name="status" style="width: auto; min-width: 145px;">
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+        </form>
+
+        <form method="post" action="{% url 'update_task_priority' task.id %}" style="display: flex; gap: 0.5rem; align-items: center;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label for="priority-{{ task.id }}" class="muted" style="margin: 0;">Priority:</label>
+            <select id="priority-{{ task.id }}" name="priority" style="width: auto; min-width: 125px;">
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if task.priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+        </form>
+    </div>
+</div>

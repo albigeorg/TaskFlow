@@ -1,0 +1,31 @@
+{% with current_url=request.resolver_match.url_name %}
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <a href="{% url 'dashboard' %}" class="sidebar-brand">TaskFlow</a>
+        <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-expanded="false" aria-controls="sidebarNav">
+            Menu
+        </button>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav" aria-label="Primary Navigation">
+        <a class="sidebar-link {% if current_url == 'dashboard' %}active{% endif %}" href="{% url 'dashboard' %}">
+            Dashboard
+        </a>
+        <a class="sidebar-link {% if current_url == 'project_list' or current_url == 'project_detail' or current_url == 'create_project' or current_url == 'project_update' or current_url == 'project_delete' %}active{% endif %}" href="{% url 'project_list' %}">
+            Projects
+        </a>
+        <a class="sidebar-link {% if current_url == 'my_tasks' or current_url == 'list_task' or current_url == 'create_tasks' or current_url == 'task_update' or current_url == 'task_delete' %}active{% endif %}" href="{% url 'my_tasks' %}">
+            My Tasks
+        </a>
+
+        <div class="sidebar-section-label">Account</div>
+        <a class="sidebar-link {% if current_url == 'profile' or current_url == 'password_change' %}active{% endif %}" href="{% url 'accounts:profile' %}">
+            Settings
+        </a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Personal Workspace &middot; Phase 1 MVP
+    </div>
+</aside>
+{% endwith %}

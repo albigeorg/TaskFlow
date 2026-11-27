@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}My Tasks | TaskFlow{% endblock %}
+{% block page_title %}My Tasks{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">All My Tasks</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">Tasks across all projects you own.</p>
+        </div>
+        <a href="{% url 'project_list' %}" class="btn btn-secondary btn-sm">Browse Projects</a>
+    </div>
+
+    <form method="get" class="filter-bar" aria-label="Search and filter my tasks">
+        <div class="filter-field">
+            <label for="id_q">Search</label>
+            <input id="id_q" type="search" name="q" value="{{ filters.q }}" placeholder="Title or description">
+        </div>
+        <div class="filter-field">
+            <label for="id_project">Project</label>
+            <select id="id_project" name="project">
+                <option value="">All Projects</option>
+                {% for proj in user_projects %}
+                    <option value="{{ proj.id }}" {% if selected_project_id == proj.id|stringformat:'s' %}selected{% endif %}>
+                        {{ proj.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_status">Status</label>
+            <select id="id_status" name="status">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_priority">Priority</label>
+            <select id="id_priority" name="priority">
+                <option value="">All Priorities</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_deadline">Deadline</label>
+            <select id="id_deadline" name="deadline">
+                <option value="">Any Deadline</option>
+                {% for value, label in deadline_options %}
+                    <option value="{{ value }}" {% if filters.deadline == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_due_date">Exact Due Date</label>
+            <input id="id_due_date" type="date" name="due_date" value="{{ filters.due_date }}">
+        </div>
+        <div class="filter-field">
+            <label for="id_sort">Sort By</label>
+            <select id="id_sort" name="sort">
+                {% for value, label in sort_options %}
+                    <option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            {% if has_active_filters %}
+                <a href="{% url 'my_tasks' %}" class="btn btn-secondary btn-sm">Reset</a>
+            {% endif %}
+        </div>
+    </form>
+
+    {% for task in project_tasks %}
+        {% include 'tasks/includes/task_card.html' with show_project=True %}
+    {% empty %}
+        <div class="empty-state">
+            {% if has_active_filters %}
+                <p class="muted" style="margin: 0 0 0.85rem;">No tasks match your current filters.</p>
+                <a href="{% url 'my_tasks' %}" class="btn btn-secondary btn-sm">Clear Filters</a>
+            {% else %}
+                <p class="muted" style="margin: 0 0 0.85rem;">You have no tasks yet. Create a project first to add tasks.</p>
+                <a href="{% url 'project_list' %}" class="btn btn-primary btn-sm">Go to Projects</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

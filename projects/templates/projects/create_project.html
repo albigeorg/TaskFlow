@@ -1,27 +1,24 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <title>Create Project | TaskFlow</title>
-</head>
-<body>
+{% extends 'base.html' %}
 
-    <h1>Create New Project</h1>
+{% block title %}Create Project | TaskFlow{% endblock %}
+{% block page_title %}Create Project{% endblock %}
 
-    <form method="POST">
+{% block content %}
+<div class="card" style="max-width: 640px;">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Create New Project</h2>
+    <form method="post" novalidate>
         {% csrf_token %}
-
-        <label>Project Name</label>
-        <input type="text" name="name" required>
-
-        <br><br>
-
-        <label>Description</label>
-        <textarea name="description"></textarea>
-
-        <br><br>
-
-        <button type="submit">Create Project</button>
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <div style="display: flex; gap: 0.75rem;">
+            <button type="submit" class="btn btn-primary">Create Project</button>
+            <a href="{% url 'project_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
     </form>
-
-</body>
-</html>
+</div>
+{% endblock %}

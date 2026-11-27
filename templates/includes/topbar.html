@@ -1,0 +1,27 @@
+<header class="topbar">
+    <h1 class="topbar-title">{{ page_heading|default:"Workspace" }}</h1>
+
+    <div class="topbar-right">
+        <form method="get" action="{% url 'my_tasks' %}" class="topbar-search" role="search">
+            <input
+                type="search"
+                name="q"
+                value="{{ request.GET.q|default:'' }}"
+                placeholder="Search tasks..."
+                aria-label="Search tasks"
+            >
+            <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+        </form>
+
+        <div class="topbar-actions">
+            <a href="{% url 'my_tasks' %}?deadline=overdue" class="btn btn-secondary btn-sm" title="View overdue tasks">
+                Deadlines
+            </a>
+            <a class="user-pill" href="{% url 'accounts:profile' %}">{{ user.username }}</a>
+            <form method="post" action="{% url 'accounts:logout' %}" style="margin: 0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</header>

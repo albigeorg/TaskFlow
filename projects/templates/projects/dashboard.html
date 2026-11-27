@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | TaskFlow{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header" style="margin-bottom: 0;">
+        <div>
+            <h2 class="card-title">Welcome back, {{ user.get_full_name|default:user.username }}</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">Here is an overview of your projects, tasks, and upcoming deadlines.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <a href="{% url 'create_project' %}" class="btn btn-primary">+ New Project</a>
+            <a href="{% url 'my_tasks' %}" class="btn btn-secondary">All My Tasks</a>
+        </div>
+    </div>
+</div>
+
+<section class="stat-grid" aria-label="Workspace Statistics">
+    <div class="stat-card">
+        <div class="stat-label">Total Projects</div>
+        <div class="stat-value primary">{{ total_projects }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value">{{ total_tasks }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value warning">{{ pending_tasks }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value primary">{{ in_progress_tasks }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value success">{{ completed_tasks }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value danger">{{ overdue_tasks }}</div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-header" style="margin-bottom: 0.65rem;">
+        <h2 class="card-title">Task Progress Overview</h2>
+        <span class="muted"><strong>{{ completion_rate }}%</strong> completed ({{ completed_tasks }} of {{ total_tasks }})</span>
+    </div>
+    <div class="progress-track" role="progressbar" aria-valuenow="{{ completion_rate }}" aria-valuemin="0" aria-valuemax="100">
+        <div class="progress-fill" style="width: {{ completion_rate }}%;"></div>
+    </div>
+</div>
+
+<div class="dashboard-grid">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Projects</h2>
+            <a href="{% url 'project_list' %}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        {% for project in recent_projects %}
+            <div class="list-row">
+                <div>
+                    <a href="{% url 'project_detail' project.id %}" style="font-weight: 600;">{{ project.name }}</a>
+                    <div class="muted" style="font-size: 0.82rem;">
+                        {{ project.completed_task_count }}/{{ project.total_task_count }} tasks completed
+                    </div>
+                </div>
+                <a href="{% url 'list_task' project.id %}" class="btn btn-secondary btn-sm">Tasks</a>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <p class="muted" style="margin: 0 0 0.75rem;">No projects yet.</p>
+                <a href="{% url 'create_project' %}" class="btn btn-primary btn-sm">Create Project</a>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Recent Tasks</h2>
+            <a href="{% url 'my_tasks' %}" class="btn btn-secondary btn-sm">View All</a>
+        </div>
+        {% for task in recent_tasks %}
+            <div class="list-row">
+                <div>
+                    <a href="{% url 'list_task' task.project.id %}" style="font-weight: 600;">{{ task.title }}</a>
+                    <div class="muted" style="font-size: 0.82rem;">{{ task.project.name }}</div>
+                </div>
+                <div style="display: flex; gap: 0.4rem; align-items: center;">
+                    <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+                    <span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <p class="muted" style="margin: 0;">No tasks created yet.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Upcoming Deadlines (7 Days)</h2>
+            <a href="{% url 'my_tasks' %}?deadline=upcoming" class="btn btn-secondary btn-sm">See All</a>
+        </div>
+        {% for task in upcoming_deadlines %}
+            <div class="list-row">
+                <div>
+                    <a href="{% url 'list_task' task.project.id %}" style="font-weight: 600;">{{ task.title }}</a>
+                    <div class="muted" style="font-size: 0.82rem;">{{ task.project.name }}</div>
+                </div>
+                <div style="display: flex; gap: 0.4rem; align-items: center;">
+                    {% if task.is_due_today %}
+                        <span class="badge badge-today">Due Today</span>
+                    {% else %}
+                        <span class="badge badge-soon">{{ task.due_date|date:"d M Y" }}</span>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <p class="muted" style="margin: 0;">No upcoming deadlines in the next 7 days.</p>
+            </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">Overdue Tasks</h2>
+            <a href="{% url 'my_tasks' %}?deadline=overdue" class="btn btn-secondary btn-sm">See All</a>
+        </div>
+        {% for task in overdue_task_list %}
+            <div class="list-row">
+                <div>
+                    <a href="{% url 'list_task' task.project.id %}" style="font-weight: 600;">{{ task.title }}</a>
+                    <div class="muted" style="font-size: 0.82rem;">{{ task.project.name }}</div>
+                </div>
+                <span class="badge badge-overdue">Overdue &middot; {{ task.due_date|date:"d M Y" }}</span>
+            </div>
+        {% empty %}
+            <div class="empty-state">
+                <p class="muted" style="margin: 0;">You are caught up &mdash; no overdue tasks.</p>
+            </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

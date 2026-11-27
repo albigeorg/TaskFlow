@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TaskFlow{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+    <div class="app-shell">
+        {% include 'includes/sidebar.html' %}
+        <div class="main-area">
+            {% block topbar %}
+                <header class="topbar">
+                    <h1 class="topbar-title">{% block page_title %}Workspace{% endblock %}</h1>
+                    <div class="topbar-right">
+                        <form method="get" action="{% url 'my_tasks' %}" class="topbar-search" role="search">
+                            <input
+                                type="search"
+                                name="q"
+                                value="{{ request.GET.q|default:'' }}"
+                                placeholder="Search tasks..."
+                                aria-label="Search tasks"
+                            >
+                            <button type="submit" class="btn btn-secondary btn-sm">Search</button>
+                        </form>
+                        <div class="topbar-actions">
+                            <a href="{% url 'my_tasks' %}?deadline=overdue" class="btn btn-secondary btn-sm" title="Overdue tasks">
+                                Overdue
+                            </a>
+                            <a class="user-pill" href="{% url 'accounts:profile' %}">{{ user.username }}</a>
+                            <form method="post" action="{% url 'accounts:logout' %}" style="margin: 0;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-secondary btn-sm">Logout</button>
+                            </form>
+                        </div>
+                    </div>
+                </header>
+            {% endblock %}
+            <main class="content-wrap">
+                {% include 'includes/messages.html' %}
+                {% block content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    <script>
+        (function () {
+            var btn = document.getElementById('sidebarToggle');
+            var nav = document.getElementById('sidebarNav');
+            if (btn && nav) {
+                btn.addEventListener('click', function () {
+                    var isOpen = nav.classList.toggle('open');
+                    btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                });
+            }
+        })();
+    </script>
+{% else %}
+    <div class="auth-shell">
+        <div class="auth-card">
+            <div class="auth-brand">TaskFlow</div>
+            {% include 'includes/messages.html' %}
+            {% block auth_content %}{% endblock %}
+        </div>
+    </div>
+{% endif %}
+</body>
+</html>

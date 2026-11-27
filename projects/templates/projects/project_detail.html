@@ -1,30 +1,80 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>project-details</title>
-</head>
-<body>
-    <h1>Project Name : {{ project.name }}</h1><br>
+{% extends 'base.html' %}
 
-    <h3>Project Description</h3>
-    <p> {{ project.description }}</p><br>
+{% block title %}{{ project.name }} | TaskFlow{% endblock %}
+{% block page_title %}Project Details{% endblock %}
 
-    <p>
-        Project Creation Date:
-        {{ project.created_at|date:"d M Y, h:i A" }}
-    </p>
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">{{ project.name }}</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">
+                Created {{ project.created_at|date:"d M Y, h:i A" }} &middot;
+                Updated {{ project.updated_at|date:"d M Y, h:i A" }}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'create_tasks' project.id %}" class="btn btn-primary btn-sm">+ Create Task</a>
+            <a href="{% url 'list_task' project.id %}" class="btn btn-secondary btn-sm">View All Tasks</a>
+            <a href="{% url 'project_update' project.id %}" class="btn btn-secondary btn-sm">Edit</a>
+            <a href="{% url 'project_delete' project.id %}" class="btn btn-danger btn-sm">Delete</a>
+        </div>
+    </div>
 
-    <p>
-        Project Last Updated:
-        {{ project.updated_at|date:"d M Y, h:i A" }}
-    </p><br>
+    <h3 style="font-size: 0.95rem; margin-bottom: 0.35rem;">Description</h3>
+    <p class="muted" style="margin-top: 0;">{{ project.description|default:"No description provided." }}</p>
 
-    <a href="{% url 'list_task' project.id %}">View Tasks</a>
+    <div class="stat-grid" style="margin-top: 1.25rem; margin-bottom: 0;">
+        <div class="stat-card">
+            <div class="stat-label">Total</div>
+            <div class="stat-value">{{ summary.total }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Pending</div>
+            <div class="stat-value warning">{{ summary.pending }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">In Progress</div>
+            <div class="stat-value primary">{{ summary.in_progress }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value success">{{ summary.completed }}</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Overdue</div>
+            <div class="stat-value danger">{{ summary.overdue }}</div>
+        </div>
+    </div>
+</div>
 
-    <a href="{% url 'create_tasks' project.id %}">Create Task</a><br><br>
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Tasks in {{ project.name }}</h2>
+        <a href="{% url 'list_task' project.id %}" class="btn btn-secondary btn-sm">Manage Tasks</a>
+    </div>
+    {% for task in project_tasks %}
+        <div class="list-row">
+            <div>
+                <strong>{{ task.title }}</strong>
+                <div class="muted" style="font-size: 0.82rem;">
+                    Due: {{ task.due_date|date:"d M Y"|default:"No due date" }}
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.4rem; align-items: center;">
+                <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+                <span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }}</span>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p class="muted" style="margin: 0 0 0.75rem;">No tasks in this project yet.</p>
+            <a href="{% url 'create_tasks' project.id %}" class="btn btn-primary btn-sm">Create First Task</a>
+        </div>
+    {% endfor %}
 
-    <a href="{% url 'project_list' %}">Back to My Projects</a>
-</body>
-</html>
+    <div style="margin-top: 1.25rem;">
+        <a href="{% url 'project_list' %}" class="btn btn-secondary btn-sm">&larr; Back to My Projects</a>
+    </div>
+</div>
+{% endblock %}

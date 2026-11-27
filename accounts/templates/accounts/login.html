@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In | TaskFlow{% endblock %}
+
+{% block auth_content %}
+<h2 style="margin-top: 0.25rem; margin-bottom: 0.5rem;">Sign in to your account</h2>
+<p class="muted" style="margin-bottom: 1.25rem;">Manage your projects and tasks securely.</p>
+
+<form method="post" novalidate>
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+        <div class="alert alert-error">{{ form.non_field_errors }}</div>
+    {% endif %}
+    {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary" style="width: 100%;">Sign In</button>
+</form>
+
+<div style="margin-top: 1.25rem; display: flex; justify-content: space-between; font-size: 0.9rem;">
+    <a href="{% url 'accounts:password_reset' %}">Forgot password?</a>
+    <a href="{% url 'accounts:register' %}">Create account</a>
+</div>
+{% endblock %}

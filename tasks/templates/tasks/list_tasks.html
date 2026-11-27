@@ -1,39 +1,85 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>List-Tasks</title>
-</head>
-<body>
-    <h1>{{ project.name }}</h1>
-    <br>
+{% extends 'base.html' %}
+
+{% block title %}{{ project.name }} Tasks | TaskFlow{% endblock %}
+{% block page_title %}{{ project.name }} &mdash; Tasks{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Project Tasks</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">Search, filter, sort, and update task status or priority.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'create_tasks' project.id %}" class="btn btn-primary btn-sm">+ Add Task</a>
+            <a href="{% url 'project_detail' project.id %}" class="btn btn-secondary btn-sm">Project Details</a>
+        </div>
+    </div>
+
+    <form method="get" class="filter-bar" aria-label="Search and filter tasks">
+        <div class="filter-field">
+            <label for="id_q">Search</label>
+            <input id="id_q" type="search" name="q" value="{{ filters.q }}" placeholder="Title or description">
+        </div>
+        <div class="filter-field">
+            <label for="id_status">Status</label>
+            <select id="id_status" name="status">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if filters.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_priority">Priority</label>
+            <select id="id_priority" name="priority">
+                <option value="">All Priorities</option>
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if filters.priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_deadline">Deadline</label>
+            <select id="id_deadline" name="deadline">
+                <option value="">Any Deadline</option>
+                {% for value, label in deadline_options %}
+                    <option value="{{ value }}" {% if filters.deadline == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-field">
+            <label for="id_due_date">Exact Due Date</label>
+            <input id="id_due_date" type="date" name="due_date" value="{{ filters.due_date }}">
+        </div>
+        <div class="filter-field">
+            <label for="id_sort">Sort By</label>
+            <select id="id_sort" name="sort">
+                {% for value, label in sort_options %}
+                    <option value="{{ value }}" {% if filters.sort == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            {% if has_active_filters %}
+                <a href="{% url 'list_task' project.id %}" class="btn btn-secondary btn-sm">Reset</a>
+            {% endif %}
+        </div>
+    </form>
 
     {% for task in project_tasks %}
-
-        Task Title : {{ task.title }} <br>
-
-        Task Description : {{ task.description}} <br>
-
-        Task Status : {{ task.status}} <br>
-
-        Task Priority : {{ task.priority }} <br>
-
-        Task Due_date : {{ task.due_date|date:"d M Y"|default:"No due date" }} <br><br>
-
-
-        <a href="{% url 'task_update' task.id %}"><button type="submit">Update</button></a>
-
-        <a href="{% url 'task_delete' task.id %}"><Button>Delete</Button></a>
-        
-        <br><br>
-
-    
+        {% include 'tasks/includes/task_card.html' with show_project=False %}
     {% empty %}
-
-        <p>No Tasks available</p>
-
-
+        <div class="empty-state">
+            {% if has_active_filters %}
+                <p class="muted" style="margin: 0 0 0.85rem;">No tasks match your current search or filter criteria.</p>
+                <a href="{% url 'list_task' project.id %}" class="btn btn-secondary btn-sm">Clear Filters</a>
+            {% else %}
+                <p class="muted" style="margin: 0 0 0.85rem;">No tasks available for this project yet.</p>
+                <a href="{% url 'create_tasks' project.id %}" class="btn btn-primary btn-sm">Create First Task</a>
+            {% endif %}
+        </div>
     {% endfor %}
-</body>
-</html>
+</div>
+{% endblock %}

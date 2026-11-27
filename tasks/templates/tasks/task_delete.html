@@ -1,22 +1,17 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task-Delete</title>
-</head>
-<body>
-    
-    <h1>Task Delete</h1>
+{% extends 'base.html' %}
 
-    <form action="" method="POST">
+{% block title %}Delete Task | TaskFlow{% endblock %}
+{% block page_title %}Delete Task{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 520px;">
+    <h2 class="card-title" style="margin-bottom: 0.75rem;">Confirm Task Deletion</h2>
+    <p class="muted">Are you sure you want to delete <strong>{{ task.title }}</strong>?</p>
+    <form method="post" style="display: flex; gap: 0.75rem; margin-top: 1.25rem;">
         {% csrf_token %}
-
-        <p>Do you Want to delete {{ task.title }} ??</p>
-
-        <button type="submit">Confirm Delete</button>
+        <input type="hidden" name="next" value="{{ request.GET.next|default:'' }}">
+        <button type="submit" class="btn btn-danger">Confirm Delete</button>
+        <a href="{% url 'list_task' task.project.id %}" class="btn btn-secondary">Cancel</a>
     </form>
-
-    <a href="{% url 'list_task' task.project.id %}">Cancel</a>
-</body>
-</html>
+</div>
+{% endblock %}
