@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}Organizations | TaskFlow{% endblock %}
+{% block page_title %}Organizations{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">My Organizations</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">Manage your company workspaces. Each organization has independent data.</p>
+        </div>
+        <a href="{% url 'organizations:create' %}" class="btn btn-primary">+ Create Organization</a>
+    </div>
+
+    {% for m in memberships %}
+        <div class="card" style="margin-bottom: 1rem;">
+            <div class="card-header" style="margin-bottom: 0.5rem;">
+                <div>
+                    <a href="{% url 'organizations:dashboard' m.organization.slug %}" style="font-size: 1.08rem; font-weight: 600;">
+                        {{ m.organization.name }}
+                    </a>
+                    <div class="muted" style="font-size: 0.84rem; margin-top: 0.2rem;">
+                        <span class="badge badge-{{ m.role }}">{{ m.get_role_display }}</span>
+                        &middot; Joined {{ m.joined_at|date:"d M Y" }}
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <form method="post" action="{% url 'organizations:switch' m.organization.slug %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary btn-sm"
+                            {% if active_organization and active_organization.id == m.organization.id %}disabled{% endif %}>
+                            {% if active_organization and active_organization.id == m.organization.id %}Active{% else %}Switch{% endif %}
+                        </button>
+                    </form>
+                    <a href="{% url 'organizations:member_list' m.organization.slug %}" class="btn btn-secondary btn-sm">Employees</a>
+                    {% if m.is_admin %}
+                        <a href="{% url 'organizations:settings' m.organization.slug %}" class="btn btn-secondary btn-sm">Settings</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% if m.organization.description %}
+                <p class="muted" style="margin: 0;">{{ m.organization.description }}</p>
+            {% endif %}
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p class="muted" style="margin: 0 0 1rem;">You have not joined any organizations yet.</p>
+            <a href="{% url 'organizations:create' %}" class="btn btn-primary btn-sm">Create Your First Organization</a>
+        </div>
+    {% endfor %}
+</div>
+
+{% if pending_invitations %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Pending Invitations</h2>
+        <span class="badge badge-soon">{{ pending_invitations|length }}</span>
+    </div>
+    {% for invite in pending_invitations %}
+        <div class="list-row">
+            <div>
+                <strong>{{ invite.organization.name }}</strong>
+                <div class="muted" style="font-size: 0.82rem;">
+                    Role: {{ invite.get_role_display }}
+                    &middot; Invited by {{ invite.invited_by.username|default:"TaskFlow" }}
+                    &middot; Expires {{ invite.expires_at|date:"d M Y" }}
+                </div>
+            </div>
+            <a href="{% url 'organizations:accept_invitation' invite.token %}" class="btn btn-primary btn-sm">Accept</a>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

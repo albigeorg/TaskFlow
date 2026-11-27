@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ organization.name }} Settings | TaskFlow{% endblock %}
+{% block page_title %}Company Settings{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 680px;">
+    <div class="card-header">
+        <h2 class="card-title">{{ organization.name }}</h2>
+        <a href="{% url 'organizations:dashboard' organization.slug %}" class="btn btn-secondary btn-sm">Back to Overview</a>
+    </div>
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<span class="help-text">{{ field.help_text }}</span>{% endif %}
+                {{ field.errors }}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+    </form>
+</div>
+{% endblock %}

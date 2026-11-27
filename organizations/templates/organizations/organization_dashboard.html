@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ organization.name }} | TaskFlow{% endblock %}
+{% block page_title %}{{ organization.name }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">{{ organization.name }}</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">
+                Your role: <span class="badge badge-{{ membership.role }}">{{ membership.get_role_display }}</span>
+                &middot; Created {{ organization.created_at|date:"d M Y" }}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'organizations:member_list' organization.slug %}" class="btn btn-secondary btn-sm">Manage Employees</a>
+            {% if membership.is_admin %}
+                <a href="{% url 'organizations:settings' organization.slug %}" class="btn btn-secondary btn-sm">Settings</a>
+            {% endif %}
+        </div>
+    </div>
+    {% if organization.description %}
+        <p class="muted">{{ organization.description }}</p>
+    {% endif %}
+</div>
+
+<section class="stat-grid" aria-label="Organization Statistics">
+    <div class="stat-card">
+        <div class="stat-label">Total Members</div>
+        <div class="stat-value primary">{{ member_stats.total_members }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Company Admins</div>
+        <div class="stat-value">{{ member_stats.admin_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Team Leads</div>
+        <div class="stat-value warning">{{ member_stats.team_lead_count }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Employees</div>
+        <div class="stat-value success">{{ member_stats.employee_count }}</div>
+    </div>
+    {% if membership.is_admin %}
+    <div class="stat-card">
+        <div class="stat-label">Pending Invites</div>
+        <div class="stat-value {% if pending_invites_count %}warning{% endif %}">{{ pending_invites_count }}</div>
+    </div>
+    {% endif %}
+</section>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Recent Members</h2>
+        <a href="{% url 'organizations:member_list' organization.slug %}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    {% for m in recent_members %}
+        <div class="list-row">
+            <div>
+                <strong>{{ m.user.get_full_name|default:m.user.username }}</strong>
+                <div class="muted" style="font-size: 0.82rem;">{{ m.user.email }}</div>
+            </div>
+            <span class="badge badge-{{ m.role }}">{{ m.get_role_display }}</span>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p class="muted" style="margin: 0 0 0.75rem;">No members yet.</p>
+            {% if membership.is_admin %}
+                <a href="{% url 'organizations:member_list' organization.slug %}" class="btn btn-primary btn-sm">Invite Employees</a>
+            {% endif %}
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

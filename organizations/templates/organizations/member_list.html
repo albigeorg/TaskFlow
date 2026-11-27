@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Employees | {{ organization.name }} | TaskFlow{% endblock %}
+{% block page_title %}{{ organization.name }} &mdash; Employees{% endblock %}
+
+{% block content %}
+{% if membership.is_admin and invite_form %}
+<div class="card" style="max-width: 720px;">
+    <div class="card-header">
+        <h2 class="card-title">Invite Employee</h2>
+        <span class="muted">An invitation link will be sent to their email.</span>
+    </div>
+    <form method="post" action="{% url 'organizations:invite' organization.slug %}" novalidate>
+        {% csrf_token %}
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: flex-end;">
+            {% for field in invite_form %}
+                <div class="form-group" style="flex: 1; min-width: 180px; margin-bottom: 0;">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {{ field.errors }}
+                </div>
+            {% endfor %}
+            <div style="margin-bottom: 0;">
+                <button type="submit" class="btn btn-primary">Send Invitation</button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% if membership.is_admin and pending_invitations %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Pending Invitations</h2>
+        <span class="badge badge-warning">{{ pending_invitations|length }}</span>
+    </div>
+    {% for invite in pending_invitations %}
+        <div class="list-row">
+            <div>
+                <strong>{{ invite.email }}</strong>
+                <div class="muted" style="font-size: 0.82rem;">
+                    Role: {{ invite.get_role_display }}
+                    &middot; Invited by {{ invite.invited_by.username|default:"system" }}
+                    &middot; Expires {{ invite.expires_at|date:"d M Y" }}
+                </div>
+            </div>
+            <form method="post" action="{% url 'organizations:revoke_invitation' organization.slug invite.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-sm">Revoke</button>
+            </form>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Members ({{ members|length }})</h2>
+        <a href="{% url 'organizations:dashboard' organization.slug %}" class="btn btn-secondary btn-sm">Company Overview</a>
+    </div>
+
+    {% for m in members %}
+        <div class="list-row">
+            <div>
+                <strong>{{ m.user.get_full_name|default:m.user.username }}</strong>
+                {% if m.user.id == request.user.id %}<span class="muted"> (you)</span>{% endif %}
+                <div class="muted" style="font-size: 0.82rem;">
+                    {{ m.user.email }}
+                    &middot; <span class="badge badge-{{ m.status }}">{{ m.get_status_display }}</span>
+                    &middot; Joined {{ m.joined_at|date:"d M Y" }}
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <span class="badge badge-{{ m.role }}">{{ m.get_role_display }}</span>
+                {% if membership.is_admin %}
+                    <form method="post" action="{% url 'organizations:change_member_role' organization.slug m.id %}"
+                          style="display: flex; gap: 0.4rem; align-items: center;">
+                        {% csrf_token %}
+                        <select name="role" style="width: auto; min-width: 130px;">
+                            {% for value, label in role_choices %}
+                                <option value="{{ value }}" {% if m.role == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-secondary btn-sm">Change</button>
+                    </form>
+                    <form method="post" action="{% url 'organizations:remove_member' organization.slug m.id %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm"
+                            onclick="return confirm('Remove {{ m.user.username }} from {{ organization.name }}?');">
+                            Remove
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p class="muted" style="margin: 0;">No members yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}
