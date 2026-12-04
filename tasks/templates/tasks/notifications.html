@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Notifications | TaskFlow{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <h2 class="card-title">Notifications</h2>
+            <p class="muted" style="margin: 0.25rem 0 0;">
+                {{ unread_count }} unread notification{{ unread_count|pluralize }}.
+            </p>
+        </div>
+        {% if unread_count %}
+        <form method="post" action="{% url 'mark_all_notifications_read' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-secondary btn-sm">Mark All as Read</button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% for n in notifications %}
+        <div class="list-row" style="{% if not n.is_read %}background: #EFF6FF; padding: 0.75rem; border-radius: 8px;{% endif %}">
+            <div>
+                <div style="font-weight: {% if not n.is_read %}600{% else %}400{% endif %};">{{ n.message }}</div>
+                <div class="muted" style="font-size: 0.8rem;">
+                    {% if n.organization %}{{ n.organization.name }} &middot; {% endif %}
+                    {{ n.created_at|date:"d M Y, h:i A" }}
+                </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+                {% if not n.is_read %}
+                    <span class="badge badge-primary">New</span>
+                {% endif %}
+                <form method="post" action="{% url 'mark_notification_read' n.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-secondary btn-sm">
+                        {% if n.target_url %}Open{% else %}Mark Read{% endif %}
+                    </button>
+                </form>
+            </div>
+        </div>
+    {% empty %}
+        <div class="empty-state">
+            <p class="muted" style="margin: 0;">You have no notifications yet.</p>
+        </div>
+    {% endfor %}
+</div>
+{% endblock %}

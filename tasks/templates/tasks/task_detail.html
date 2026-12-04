@@ -1,0 +1,190 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ task.title }} | TaskFlow{% endblock %}
+{% block page_title %}{{ task.project.name }} &mdash; Task{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <div>
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <h2 class="card-title">{{ task.title }}</h2>
+                <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+                <span class="badge badge-{{ task.priority }}">{{ task.get_priority_display }} Priority</span>
+                {% if task.is_overdue %}
+                    <span class="badge badge-overdue">Overdue &middot; {{ task.due_date|date:"d M Y" }}</span>
+                {% elif task.is_due_today %}
+                    <span class="badge badge-today">Due Today</span>
+                {% elif task.is_due_soon %}
+                    <span class="badge badge-soon">Due Soon</span>
+                {% endif %}
+            </div>
+            <p class="muted" style="margin: 0.35rem 0 0;">
+                Project: <a href="{% url 'project_detail' task.project.id %}">{{ task.project.name }}</a>
+                &middot; Due: {{ task.due_date|date:"d M Y"|default:"No due date" }}
+                {% if task.assigned_to %}
+                    &middot; Assignee: <strong>{{ task.assigned_to.user.get_full_name|default:task.assigned_to.user.username }}</strong>
+                {% endif %}
+                {% if task.created_by %}
+                    &middot; Created by {{ task.created_by.username }}
+                {% endif %}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'list_task' task.project.id %}" class="btn btn-secondary btn-sm">&larr; Project Tasks</a>
+            {% if can_manage %}
+                <a href="{% url 'task_update' task.id %}?next={{ request.get_full_path|urlencode }}" class="btn btn-secondary btn-sm">Edit</a>
+                <a href="{% url 'task_delete' task.id %}?next={% url 'list_task' task.project.id %}" class="btn btn-danger btn-sm">Delete</a>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if task.description %}
+        <p style="margin: 0 0 1rem; white-space: pre-wrap;">{{ task.description }}</p>
+    {% else %}
+        <p class="muted" style="margin: 0 0 1rem;">No description provided.</p>
+    {% endif %}
+
+    {% if can_progress or can_manage %}
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; padding-top: 0.75rem; border-top: 1px solid var(--tf-border);">
+        {% if can_progress %}
+        <form method="post" action="{% url 'update_task_status' task.id %}" style="display: flex; gap: 0.5rem; align-items: center;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label for="detail-status" class="muted" style="margin: 0;">Status:</label>
+            <select id="detail-status" name="status" style="width: auto;">
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if task.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-primary btn-sm">Update</button>
+        </form>
+
+        <form method="post" action="{% url 'update_task_priority' task.id %}" style="display: flex; gap: 0.5rem; align-items: center;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label for="detail-priority" class="muted" style="margin: 0;">Priority:</label>
+            <select id="detail-priority" name="priority" style="width: auto;">
+                {% for value, label in priority_choices %}
+                    <option value="{{ value }}" {% if task.priority == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+        </form>
+        {% endif %}
+
+        {% if can_manage and task.project.organization %}
+        <form method="post" action="{% url 'assign_task' task.id %}" style="display: flex; gap: 0.5rem; align-items: center;">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <label for="detail-assign" class="muted" style="margin: 0;">Assignee:</label>
+            <select id="detail-assign" name="assigned_to" style="width: auto;">
+                <option value="">&mdash; Unassigned &mdash;</option>
+                {% for m in org_members %}
+                    <option value="{{ m.id }}" {% if task.assigned_to_id == m.id %}selected{% endif %}>
+                        {{ m.user.get_full_name|default:m.user.username }} ({{ m.get_role_display }})
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-secondary btn-sm">Assign</button>
+        </form>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div class="dashboard-grid">
+    <!-- Comments + Attachments -->
+    <div>
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Comments ({{ comments|length }})</h3>
+            </div>
+            {% for comment in comments %}
+                <div class="list-row" style="align-items: flex-start;">
+                    <div style="flex: 1;">
+                        <div style="font-size: 0.85rem;">
+                            <strong>{{ comment.author.username|default:"Unknown" }}</strong>
+                            <span class="muted">&middot; {{ comment.created_at|date:"d M Y, h:i A" }}</span>
+                        </div>
+                        <p style="margin: 0.35rem 0 0; white-space: pre-wrap;">{{ comment.body }}</p>
+                    </div>
+                    {% if comment.author_id == request.user.id or can_manage %}
+                    <form method="post" action="{% url 'delete_task_comment' task.id comment.id %}"
+                          onsubmit="return confirm('Delete this comment?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--danger);">Delete</button>
+                    </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="muted" style="margin-top: 0;">No comments yet. Start the discussion below.</p>
+            {% endfor %}
+
+            <form method="post" action="{% url 'add_task_comment' task.id %}" style="margin-top: 1rem;">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ comment_form.body }}
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Attachments ({{ attachments|length }})</h3>
+            </div>
+            {% for att in attachments %}
+                <div class="list-row">
+                    <div>
+                        <a href="{{ att.file.url }}" target="_blank" rel="noopener noreferrer" style="font-weight: 500;">{{ att.original_name }}</a>
+                        <div class="muted" style="font-size: 0.8rem;">
+                            {{ att.file_size|filesizeformat }} &middot; Uploaded by {{ att.uploaded_by.username|default:"unknown" }} on {{ att.created_at|date:"d M Y" }}
+                        </div>
+                    </div>
+                    {% if att.uploaded_by_id == request.user.id or can_manage %}
+                    <form method="post" action="{% url 'delete_task_attachment' task.id att.id %}"
+                          onsubmit="return confirm('Delete attachment {{ att.original_name }}?');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-ghost btn-sm" style="color: var(--danger);">Remove</button>
+                    </form>
+                    {% endif %}
+                </div>
+            {% empty %}
+                <p class="muted" style="margin-top: 0;">No files attached.</p>
+            {% endfor %}
+
+            {% if can_progress %}
+            <form method="post" action="{% url 'upload_task_attachment' task.id %}" enctype="multipart/form-data" style="margin-top: 1rem;">
+                {% csrf_token %}
+                <div class="form-group">
+                    {{ attachment_form.file }}
+                    <span class="help-text">Allowed: PNG, JPG, PDF, TXT, MD, CSV, DOCX, XLSX, ZIP (max 5 MB).</span>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Upload File</button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Activity Timeline</h3>
+        </div>
+        {% for act in activities %}
+            <div class="list-row" style="align-items: flex-start;">
+                <div>
+                    <div style="font-size: 0.9rem;">{{ act.description }}</div>
+                    <div class="muted" style="font-size: 0.8rem;">
+                        {{ act.actor.username|default:"System" }} &middot; {{ act.created_at|date:"d M Y, h:i A" }}
+                    </div>
+                </div>
+                <span class="badge badge-secondary">{{ act.get_action_display }}</span>
+            </div>
+        {% empty %}
+            <p class="muted" style="margin: 0;">No activity recorded yet.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

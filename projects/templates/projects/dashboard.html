@@ -11,8 +11,13 @@
             <p class="muted" style="margin: 0.25rem 0 0;">Here is an overview of your projects, tasks, and upcoming deadlines.</p>
         </div>
         <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-            <a href="{% url 'create_project' %}" class="btn btn-primary">+ New Project</a>
+            {% if can_create_project %}
+                <a href="{% url 'create_project' %}" class="btn btn-primary">+ New Project</a>
+            {% endif %}
             <a href="{% url 'my_tasks' %}" class="btn btn-secondary">All My Tasks</a>
+            {% if active_organization %}
+                <a href="{% url 'organizations:reports' active_organization.slug %}" class="btn btn-secondary">Reports</a>
+            {% endif %}
         </div>
     </div>
 </div>

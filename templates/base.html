@@ -27,6 +27,12 @@
                             <button type="submit" class="btn btn-secondary btn-sm">Search</button>
                         </form>
                         <div class="topbar-actions">
+                            <a href="{% url 'notifications' %}" class="btn btn-secondary btn-sm" title="Notifications">
+                                Notifications
+                                {% if unread_notifications_count %}
+                                    <span class="badge badge-danger" style="margin-left: 4px;">{{ unread_notifications_count }}</span>
+                                {% endif %}
+                            </a>
                             <a href="{% url 'my_tasks' %}?deadline=overdue" class="btn btn-secondary btn-sm" title="Overdue tasks">
                                 Overdue
                             </a>

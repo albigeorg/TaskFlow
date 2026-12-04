@@ -1,11 +1,12 @@
 from django.utils import timezone
 
+from tasks.models import Notification
 from .models import OrganizationInvitation
 from .services import get_current_membership, get_user_active_memberships
 
 
 def active_organization(request):
-    """Provide active organization, memberships, and pending invite counts to templates."""
+    """Provide active organization, memberships, invite counts, and unread notifications to templates."""
     if not hasattr(request, 'user') or not request.user.is_authenticated:
         return {}
 
@@ -20,9 +21,14 @@ def active_organization(request):
             expires_at__gt=timezone.now(),
         ).count()
 
+    unread_notifications_count = Notification.objects.filter(
+        recipient=request.user, is_read=False
+    ).count()
+
     return {
         'active_membership': current_membership,
         'active_organization': current_membership.organization if current_membership else None,
         'user_memberships': user_memberships,
         'pending_invites_count': pending_invites_count,
+        'unread_notifications_count': unread_notifications_count,
     }

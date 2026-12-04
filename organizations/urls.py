@@ -1,7 +1,8 @@
 from django.urls import path
 
-from . import views
+from . import report_views
 from . import team_views
+from . import views
 
 app_name = 'organizations'
 
@@ -12,6 +13,7 @@ urlpatterns = [
     path('<slug:org_slug>/', views.organization_dashboard, name='dashboard'),
     path('<slug:org_slug>/switch/', views.switch_organization, name='switch'),
     path('<slug:org_slug>/settings/', views.organization_settings, name='settings'),
+    path('<slug:org_slug>/reports/', report_views.organization_reports, name='reports'),
     path('<slug:org_slug>/members/', views.member_list, name='member_list'),
     path('<slug:org_slug>/invite/', views.invite_member, name='invite'),
     path('<slug:org_slug>/members/<int:member_id>/role/', views.change_member_role, name='change_member_role'),

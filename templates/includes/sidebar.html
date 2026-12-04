@@ -35,6 +35,9 @@
             <a class="sidebar-link {% if current_ns == 'organizations' and current_url == 'member_list' %}active{% endif %}" href="{% url 'organizations:member_list' active_organization.slug %}">
                 Employees
             </a>
+            <a class="sidebar-link {% if current_ns == 'organizations' and current_url == 'reports' %}active{% endif %}" href="{% url 'organizations:reports' active_organization.slug %}">
+                Reports
+            </a>
             {% if active_membership.is_admin %}
                 <a class="sidebar-link {% if current_ns == 'organizations' and current_url == 'settings' %}active{% endif %}" href="{% url 'organizations:settings' active_organization.slug %}">
                     Company Settings

@@ -1,9 +1,12 @@
 from datetime import date, timedelta
 
 from django.db.models import Case, F, IntegerField, Q, When
+from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 
-from .models import Task
+from projects.services import get_authorized_project_or_404
+from .models import Notification, Task, TaskActivity
 
 SORT_OPTIONS = [
     ('newest', 'Newest First'),
@@ -32,6 +35,77 @@ def _priority_rank_expression():
         default=3,
         output_field=IntegerField(),
     )
+
+
+def get_authorized_task_or_404(user, task_id):
+    """
+    Fetch a task by ID and verify the user is authorized to access its project.
+    Non-members / unauthorized users receive Http404.
+    Returns `(task, org_membership)`.
+    """
+    if not user or not user.is_authenticated:
+        raise Http404('Task not found.')
+    task = (
+        Task.objects.select_related(
+            'project',
+            'project__owner',
+            'project__organization',
+            'project__team',
+            'assigned_to__user',
+            'created_by',
+        )
+        .filter(pk=task_id)
+        .first()
+    )
+    if not task:
+        raise Http404('Task not found.')
+    _, org_membership = get_authorized_project_or_404(user, task.project_id)
+    return task, org_membership
+
+
+def record_task_activity(task, actor, action, description, old_value='', new_value=''):
+    """Create an immutable audit entry in TaskActivity."""
+    return TaskActivity.objects.create(
+        task=task,
+        actor=actor if (actor and actor.is_authenticated) else None,
+        action=action,
+        description=description,
+        old_value=(old_value or '')[:255],
+        new_value=(new_value or '')[:255],
+    )
+
+
+def notify_user(recipient, verb, message, organization=None, actor=None, target_url=''):
+    """Create an in-app notification for `recipient`, skipping self-notifications."""
+    if not recipient or (actor and recipient.id == actor.id):
+        return None
+    return Notification.objects.create(
+        recipient=recipient,
+        organization=organization,
+        actor=actor if (actor and actor.is_authenticated) else None,
+        verb=verb,
+        message=message,
+        target_url=target_url,
+    )
+
+
+def notify_task_stakeholders(task, actor, verb, message):
+    """Notify task assignee and project owner/creator (excluding the actor)."""
+    url = reverse('task_detail', args=[task.id])
+    org = task.project.organization if task.project_id else None
+    recipients = []
+    if task.assigned_to_id:
+        recipients.append(task.assigned_to.user)
+    if task.created_by_id:
+        recipients.append(task.created_by)
+    if task.project_id and task.project.owner_id:
+        recipients.append(task.project.owner)
+
+    seen_ids = set()
+    for user in recipients:
+        if user and user.id not in seen_ids:
+            seen_ids.add(user.id)
+            notify_user(user, verb, message, organization=org, actor=actor, target_url=url)
 
 
 def apply_task_query_controls(queryset, params):

@@ -105,24 +105,18 @@ def create_organization_with_admin(user, organization_form) -> Organization:
 
 
 def send_invitation_email(request, invitation: OrganizationInvitation) -> None:
-    """Dispatch an invitation email containing the unique token URL."""
+    """Dispatch an invitation email asynchronously via Celery (or eagerly when Redis is unset)."""
+    from .tasks import send_invitation_email_task
+
     accept_url = request.build_absolute_uri(
         reverse('organizations:accept_invitation', args=[invitation.token])
     )
-    subject = f'Invitation to join {invitation.organization.name} on TaskFlow'
-    body = (
-        f'Hello,\n\n'
-        f'You have been invited to join "{invitation.organization.name}" on TaskFlow '
-        f'as {invitation.get_role_display()}.\n\n'
-        f'Accept your invitation here:\n{accept_url}\n\n'
-        f'This invitation expires on {invitation.expires_at:%d %b %Y %H:%M UTC}.\n'
-    )
-    send_mail(
-        subject=subject,
-        message=body,
-        from_email=settings.DEFAULT_FROM_EMAIL,
-        recipient_list=[invitation.email],
-        fail_silently=True,
+    send_invitation_email_task.delay(
+        recipient_email=invitation.email,
+        organization_name=invitation.organization.name,
+        role_label=invitation.get_role_display(),
+        accept_url=accept_url,
+        expires_str=f'{invitation.expires_at:%d %b %Y %H:%M UTC}',
     )
 
 

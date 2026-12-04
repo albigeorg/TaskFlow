@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports | {{ organization.name }} | TaskFlow{% endblock %}
+{% block page_title %}{{ organization.name }} &mdash; Reports{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <h1 class="page-title">{{ report_scope }}</h1>
+        <p class="page-subtitle">{{ organization.name }} &middot; Role: {{ membership.get_role_display }}</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+        <a href="?export=csv" class="btn btn-primary btn-sm">Export CSV</a>
+        <a href="{% url 'organizations:dashboard' organization.slug %}" class="btn btn-secondary btn-sm">Company Overview</a>
+    </div>
+</div>
+
+<section class="stat-grid" aria-label="Report KPIs">
+    <div class="stat-card">
+        <div class="stat-label">Accessible Projects</div>
+        <div class="stat-value primary">{{ project_breakdown.total }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value">{{ task_stats.total }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Pending</div>
+        <div class="stat-value warning">{{ task_stats.pending }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">In Progress</div>
+        <div class="stat-value primary">{{ task_stats.in_progress }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value success">{{ task_stats.completed }}</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-label">Overdue</div>
+        <div class="stat-value danger">{{ task_stats.overdue }}</div>
+    </div>
+</section>
+
+<div class="card">
+    <div class="card-header" style="margin-bottom: 0.65rem;">
+        <h2 class="card-title">Overall Task Completion</h2>
+        <span class="muted"><strong>{{ completion_rate }}%</strong> completed ({{ task_stats.completed }} of {{ task_stats.total }})</span>
+    </div>
+    <div class="progress-track">
+        <div class="progress-fill" style="width: {{ completion_rate }}%;"></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Employee Workload</h2>
+        <span class="muted">Tasks assigned per member</span>
+    </div>
+    {% if workload_rows %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Role</th>
+                    <th>Total</th>
+                    <th>Pending</th>
+                    <th>In Progress</th>
+                    <th>Completed</th>
+                    <th>Overdue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in workload_rows %}
+                <tr>
+                    <td><strong>{{ row.user.get_full_name|default:row.user.username }}</strong></td>
+                    <td><span class="badge badge-secondary">{{ row.get_role_display }}</span></td>
+                    <td>{{ row.assigned_total }}</td>
+                    <td>{{ row.pending_count }}</td>
+                    <td>{{ row.in_progress_count }}</td>
+                    <td><span class="badge badge-completed">{{ row.completed_count }}</span></td>
+                    <td>
+                        {% if row.overdue_count %}
+                            <span class="badge badge-overdue">{{ row.overdue_count }}</span>
+                        {% else %}
+                            0
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin: 0;">No member workload data yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">Team Performance</h2>
+    </div>
+    {% if team_breakdown %}
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Team</th>
+                    <th>Lead</th>
+                    <th>Members</th>
+                    <th>Projects</th>
+                    <th>Tasks</th>
+                    <th>Completed</th>
+                    <th>Overdue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for team in team_breakdown %}
+                <tr>
+                    <td><a href="{% url 'organizations:team_detail' organization.slug team.id %}" style="font-weight: 600;">{{ team.name }}</a></td>
+                    <td>{{ team.team_lead.user.username|default:"Unassigned" }}</td>
+                    <td>{{ team.member_count }}</td>
+                    <td>{{ team.project_count }}</td>
+                    <td>{{ team.total_tasks }}</td>
+                    <td>{{ team.completed_tasks }}</td>
+                    <td>{{ team.overdue_tasks }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted" style="margin: 0;">No teams in scope yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,34 +1,36 @@
 # TaskFlow
 
-TaskFlow is a project and task management web application built with Django, progressing incrementally toward a full multi-tenant SaaS platform.
+TaskFlow is a multi-tenant SaaS Project and Task Management platform built with Django, Django REST Framework, PostgreSQL, Redis, Celery, and Docker.
 
-## Current Phase: Phase 1 & 2 Complete (Django MVP + SaaS UI)
+## Implemented Features
 
-### Implemented Features
-- **Authentication & Profiles (`accounts`)**: User registration, sign in, POST-only sign out, profile editing (`UserProfile`), password change, and password reset flow.
-- **Project Management (`projects`)**: Owner-scoped CRUD (`create`, `list`, `detail`, `update`, `delete`) with server-side `ModelForm` validation, confirmation dialogs, and ORM task summaries.
-- **Task Management (`tasks`)**: Owner-scoped CRUD, ISO due-date editing, POST-only status transitions (`pending -> in_progress | completed`, `in_progress -> completed`, `completed -> in_progress | pending`), and inline priority updates.
-- **Search, Filtering & Sorting**: Search across task titles and descriptions; filter by status, priority, deadline state (`overdue`, `today`, `upcoming`, `none`), exact due date, and project (`My Tasks`); safe predefined sorting (`newest`, `oldest`, `due_asc`, `due_desc`, `priority_high`, `priority_low`).
-- **Dashboard Analytics**: ORM `Count` / `Q` aggregations displaying total projects, total tasks, pending, in-progress, completed, overdue tasks, completion progress bar, recent items, and upcoming deadlines.
-- **SaaS Interface**: Dark navy sidebar (`#172554`), light workspace (`#F8FAFC`), white cards, reusable message alerts, deadline badges, responsive mobile navigation, and custom `403`, `404`, and `500` error pages.
+- **Multi-Tenant Organizations (`organizations`)**: Independent company workspaces with slug routing, Company Admin / Team Lead / Employee roles, session org switcher, token-based email invitations, and strict tenant isolation.
+- **Team Management (`organizations`)**: Teams per organization, team lead assignment, and team membership management.
+- **Organization & Personal Projects (`projects`)**: Role-scoped project CRUD, project status/timeline tracking, progress bars, and `ProjectMember` role assignments (`manager`, `contributor`, `viewer`).
+- **Task Management, Assignment & Collaboration (`tasks`)**: Employee task assignment, status transition enforcement, priority updates, search/filtering/sorting, comments with soft deletion, validated file attachments, activity timelines, and in-app notifications.
+- **Role-Based Reporting**: Company-wide, team-lead, and personal workload analytics with formula-safe CSV export (`/organizations/<slug>/reports/`).
+- **REST API (`/api/v1/`)**: Django REST Framework + SimpleJWT endpoints for authentication, organizations, teams, projects, tasks, comments, and notifications.
+- **Background Jobs & Production Stack**: Celery + Redis async invitation emails and deadline reminders (eager in-process fallback when Redis is unset), PostgreSQL support via `DATABASE_URL`, WhiteNoise static files, and Docker Compose orchestration.
 
 ## Tech Stack
-- **Backend**: Python 3.14, Django 6.1.3, `python-dotenv`
-- **Database**: SQLite (MVP), PostgreSQL planned for Phase 11
-- **Frontend**: Django Templates, CSS3, minimal vanilla JS
 
-## Setup & Local Development
+- **Backend**: Python 3.14, Django 6.1.3, Django REST Framework, SimpleJWT
+- **Database**: SQLite (local dev default) / PostgreSQL 16 (`DATABASE_URL`)
+- **Async Queue**: Celery + Redis
+- **Deployment**: Docker, Docker Compose, Gunicorn, WhiteNoise
 
-1. **Activate the virtual environment**:
+## Local Development Setup (SQLite)
+
+1. **Activate virtual environment**:
    ```powershell
    .\venv\Scripts\Activate.ps1
    ```
-2. **Install dependencies** (if setting up fresh):
+2. **Install dependencies**:
    ```powershell
-   pip install django python-dotenv psycopg psycopg-binary
+   pip install -r requirements.txt
    ```
 3. **Configure environment variables**:
-   Copy `.env.example` to `.env` and set a strong `DJANGO_SECRET_KEY`.
+   Copy `.env.example` to `.env` and set `DJANGO_SECRET_KEY`.
 4. **Apply database migrations**:
    ```powershell
    python manage.py migrate
@@ -37,10 +39,20 @@ TaskFlow is a project and task management web application built with Django, pro
    ```powershell
    python manage.py runserver
    ```
-6. **Run automated tests**:
+6. **Run the automated test suite**:
    ```powershell
    python manage.py test
    ```
 
-## Roadmap
-See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for the full phase-by-phase plan (Multi-tenant Organizations, Teams, Project Members, Task Assignment, Collaboration, Reporting, DRF API, PostgreSQL, Redis/Celery, Docker).
+## Docker Production Stack (PostgreSQL + Redis + Celery)
+
+```bash
+cp .env.example .env
+docker compose up --build
+```
+
+Services started by `docker-compose.yml`:
+- `web`: Django + Gunicorn + WhiteNoise on port `8000`
+- `db`: PostgreSQL 16
+- `redis`: Redis 7 broker & result backend
+- `celery_worker`: Celery background task worker

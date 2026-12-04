@@ -29,6 +29,16 @@
                 {% endfor %}
             </select>
         </div>
+        {% if active_organization %}
+        <div class="filter-field">
+            <label for="id_assigned">Assignment</label>
+            <select id="id_assigned" name="assigned">
+                <option value="">All Accessible</option>
+                <option value="me" {% if assigned_filter == 'me' %}selected{% endif %}>Assigned to Me</option>
+                <option value="unassigned" {% if assigned_filter == 'unassigned' %}selected{% endif %}>Unassigned</option>
+            </select>
+        </div>
+        {% endif %}
         <div class="filter-field">
             <label for="id_status">Status</label>
             <select id="id_status" name="status">
