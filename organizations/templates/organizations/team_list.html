@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Teams | {{ organization.name }} | TaskFlow{% endblock %}
+{% block page_title %}{{ organization.name }} &mdash; Teams{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Teams</h1>
+    <p class="page-subtitle">{{ organization.name }}</p>
+  </div>
+  {% if membership.is_admin or membership.is_team_lead %}
+  <a href="{% url 'organizations:create_team' org_slug=organization.slug %}" class="btn btn-primary">
+    + New Team
+  </a>
+  {% endif %}
+</div>
+
+{% if teams %}
+<div class="card-grid">
+  {% for team in teams %}
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;gap:8px;">
+      <div>
+        <h3 style="font-size:1.05rem;font-weight:600;margin:0 0 4px;">
+          <a href="{% url 'organizations:team_detail' org_slug=organization.slug team_id=team.pk %}" style="color:var(--text-primary);text-decoration:none;">
+            {{ team.name }}
+          </a>
+        </h3>
+        {% if team.description %}
+        <p style="color:var(--text-secondary);font-size:0.875rem;margin:0;">{{ team.description|truncatewords:20 }}</p>
+        {% endif %}
+      </div>
+      <span class="badge badge-primary">{{ team.member_count }} member{{ team.member_count|pluralize }}</span>
+    </div>
+
+    {% if team.team_lead %}
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;">
+      <div class="avatar-sm">{{ team.team_lead.user.username|first|upper }}</div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--text-secondary);">Team Lead</div>
+        <div style="font-size:0.9rem;font-weight:500;">{{ team.team_lead.user.get_full_name|default:team.team_lead.user.username }}</div>
+      </div>
+    </div>
+    {% else %}
+    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:12px;">No team lead assigned</p>
+    {% endif %}
+
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a href="{% url 'organizations:team_detail' org_slug=organization.slug team_id=team.pk %}" class="btn btn-secondary btn-sm">View</a>
+      {% if membership.is_admin or team.team_lead_id == membership.pk %}
+      <a href="{% url 'organizations:edit_team' org_slug=organization.slug team_id=team.pk %}" class="btn btn-ghost btn-sm">Edit</a>
+      {% endif %}
+      {% if membership.is_admin %}
+      <form method="post" action="{% url 'organizations:delete_team' org_slug=organization.slug team_id=team.pk %}"
+            onsubmit="return confirm('Delete team &quot;{{ team.name }}&quot;? This cannot be undone.');">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Delete</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <h3>No teams yet</h3>
+  <p class="muted">{% if membership.is_admin or membership.is_team_lead %}Create the first team for {{ organization.name }}.{% else %}You haven't been added to any teams yet.{% endif %}</p>
+  {% if membership.is_admin or membership.is_team_lead %}
+  <a href="{% url 'organizations:create_team' org_slug=organization.slug %}" class="btn btn-primary btn-sm">Create Team</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

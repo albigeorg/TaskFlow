@@ -29,6 +29,9 @@
             <a class="sidebar-link {% if current_ns == 'organizations' and current_url == 'dashboard' %}active{% endif %}" href="{% url 'organizations:dashboard' active_organization.slug %}">
                 Company Overview
             </a>
+            <a class="sidebar-link {% if current_ns == 'organizations' and current_url == 'team_list' or current_ns == 'organizations' and current_url == 'team_detail' or current_ns == 'organizations' and current_url == 'create_team' or current_ns == 'organizations' and current_url == 'edit_team' %}active{% endif %}" href="{% url 'organizations:team_list' active_organization.slug %}">
+                Teams
+            </a>
             <a class="sidebar-link {% if current_ns == 'organizations' and current_url == 'member_list' %}active{% endif %}" href="{% url 'organizations:member_list' active_organization.slug %}">
                 Employees
             </a>

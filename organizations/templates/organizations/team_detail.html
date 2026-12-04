@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}{{ team.name }} | {{ organization.name }} | TaskFlow{% endblock %}
+{% block page_title %}{{ organization.name }} &mdash; {{ team.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ team.name }}</h1>
+    <p class="page-subtitle">{{ organization.name }}</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a href="{% url 'organizations:team_list' org_slug=organization.slug %}" class="btn btn-secondary btn-sm">&larr; Teams</a>
+    {% if can_manage %}
+    <a href="{% url 'organizations:edit_team' org_slug=organization.slug team_id=team.pk %}" class="btn btn-primary btn-sm">Edit Team</a>
+    {% endif %}
+    {% if membership.is_admin %}
+    <form method="post" action="{% url 'organizations:delete_team' org_slug=organization.slug team_id=team.pk %}"
+          onsubmit="return confirm('Delete team &quot;{{ team.name }}&quot;?');">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+<div class="dashboard-grid">
+  <!-- Members -->
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title">
+        Team Members <span class="badge badge-secondary" style="margin-left:6px;">{{ team_members|length }}</span>
+      </h2>
+    </div>
+
+    {% if team_members %}
+    <div class="table-container">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Role</th>
+            <th>Joined</th>
+            {% if can_manage %}<th></th>{% endif %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for tm in team_members %}
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <div class="avatar-sm">{{ tm.membership.user.username|first|upper }}</div>
+                <div>
+                  <div style="font-weight:500;">{{ tm.membership.user.get_full_name|default:tm.membership.user.username }}</div>
+                  <div style="font-size:0.8rem;color:var(--text-secondary);">@{{ tm.membership.user.username }}</div>
+                </div>
+              </div>
+            </td>
+            <td>
+              <span class="badge {% if tm.membership.role == 'admin' %}badge-primary{% elif tm.membership.role == 'team_lead' %}badge-warning{% else %}badge-secondary{% endif %}">
+                {{ tm.membership.get_role_display }}
+              </span>
+              {% if team.team_lead_id == tm.membership.pk %}
+              <span class="badge badge-warning" style="margin-left:4px;">Lead</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--text-secondary);font-size:0.875rem;">{{ tm.joined_at|date:"d M Y" }}</td>
+            {% if can_manage %}
+            <td>
+              <form method="post" action="{% url 'organizations:remove_team_member' org_slug=organization.slug team_id=team.pk member_id=tm.pk %}"
+                    onsubmit="return confirm('Remove {{ tm.membership.user.username }} from this team?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-ghost btn-sm" style="color:var(--danger);">Remove</button>
+              </form>
+            </td>
+            {% endif %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state" style="padding:36px 16px;">
+      <p class="muted" style="margin:0;">No members yet. Add team members using the panel on the right.</p>
+    </div>
+    {% endif %}
+  </div>
+
+  <!-- Sidebar: info + add member + assign lead -->
+  <div>
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:12px;">Team Info</h3>
+      {% if team.description %}
+      <p style="font-size:0.9rem;color:var(--text-primary);margin-top:0;margin-bottom:12px;">{{ team.description }}</p>
+      {% endif %}
+      <div style="font-size:0.85rem;color:var(--text-secondary);">
+        <div style="margin-bottom:4px;">Created {{ team.created_at|date:"d M Y" }}</div>
+        {% if team.team_lead %}
+        <div>Lead: <strong>{{ team.team_lead.user.get_full_name|default:team.team_lead.user.username }}</strong></div>
+        {% else %}
+        <div>No team lead assigned</div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if can_manage %}
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:12px;">Add Member</h3>
+      <form method="post" action="{% url 'organizations:add_team_member' org_slug=organization.slug team_id=team.pk %}">
+        {% csrf_token %}
+        <div class="form-group">
+          {{ add_form.membership }}
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Add to Team</button>
+      </form>
+    </div>
+
+    {% if membership.is_admin %}
+    <div class="card">
+      <h3 class="card-title" style="margin-bottom:12px;">Assign Team Lead</h3>
+      <form method="post" action="{% url 'organizations:assign_team_lead' org_slug=organization.slug team_id=team.pk %}">
+        {% csrf_token %}
+        <div class="form-group">
+          <select name="team_lead" class="form-control">
+            <option value="">&mdash; Clear team lead &mdash;</option>
+            {% for m in active_org_members %}
+            <option value="{{ m.pk }}" {% if team.team_lead_id == m.pk %}selected{% endif %}>
+              {{ m.user.get_full_name|default:m.user.username }} ({{ m.get_role_display }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Update Lead</button>
+      </form>
+    </div>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -91,6 +91,7 @@ def organization_dashboard(request, org_slug):
         status=OrganizationInvitation.STATUS_PENDING,
         expires_at__gt=timezone.now(),
     ).count()
+    team_count = org.teams.count()
     recent_members = (
         org.memberships.filter(status=Membership.STATUS_ACTIVE)
         .select_related('user', 'user__profile')
@@ -105,6 +106,7 @@ def organization_dashboard(request, org_slug):
             'membership': membership,
             'member_stats': member_stats,
             'pending_invites_count': pending_invites_count,
+            'team_count': team_count,
             'recent_members': recent_members,
         },
     )

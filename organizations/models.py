@@ -205,3 +205,82 @@ class OrganizationInvitation(models.Model):
 
     def __str__(self):
         return f'Invite({self.email} -> {self.organization.name}, {self.status})'
+
+
+class Team(models.Model):
+    """A group of members within a single organization."""
+
+    organization = models.ForeignKey(
+        Organization,
+        on_delete=models.CASCADE,
+        related_name='teams',
+    )
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    team_lead = models.ForeignKey(
+        Membership,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='led_teams',
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='created_teams',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['name']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['organization', 'name'],
+                name='unique_team_name_per_org',
+            ),
+        ]
+
+    def __str__(self):
+        return f'{self.name} @ {self.organization.name}'
+
+
+class TeamMember(models.Model):
+    """Intermediary linking an active Membership to a Team."""
+
+    team = models.ForeignKey(
+        Team,
+        on_delete=models.CASCADE,
+        related_name='team_members',
+    )
+    membership = models.ForeignKey(
+        Membership,
+        on_delete=models.CASCADE,
+        related_name='team_memberships',
+    )
+    joined_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['membership__user__username']
+        constraints = [
+            models.UniqueConstraint(
+                fields=['team', 'membership'],
+                name='unique_team_member',
+            ),
+        ]
+        indexes = [
+            models.Index(fields=['team', 'membership'], name='team_member_idx'),
+        ]
+
+    def clean(self):
+        """Ensure the membership belongs to the same organization as the team."""
+        if self.team_id and self.membership_id:
+            if self.membership.organization_id != self.team.organization_id:
+                raise ValidationError(
+                    'Team member must be an active member of the same organization as the team.'
+                )
+
+    def __str__(self):
+        return f'{self.membership.user.username} in {self.team.name}'

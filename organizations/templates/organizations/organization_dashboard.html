@@ -14,6 +14,7 @@
             </p>
         </div>
         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+            <a href="{% url 'organizations:team_list' organization.slug %}" class="btn btn-secondary btn-sm">Teams ({{ team_count }})</a>
             <a href="{% url 'organizations:member_list' organization.slug %}" class="btn btn-secondary btn-sm">Manage Employees</a>
             {% if membership.is_admin %}
                 <a href="{% url 'organizations:settings' organization.slug %}" class="btn btn-secondary btn-sm">Settings</a>

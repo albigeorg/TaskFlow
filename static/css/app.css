@@ -517,6 +517,190 @@ textarea:focus {
     background: var(--tf-bg);
 }
 
+.empty-state-icon {
+    font-size: 2.5rem;
+    margin-bottom: 0.75rem;
+}
+
+/* ── CSS aliases used in team/org templates ── */
+:root {
+    --text-primary: var(--tf-text);
+    --text-secondary: var(--tf-text-muted);
+    --text-muted: var(--tf-text-muted);
+    --danger: var(--tf-danger);
+    --success: var(--tf-success);
+    --warning: var(--tf-warning);
+    --border: var(--tf-border);
+    --surface: var(--tf-surface);
+    --bg: var(--tf-bg);
+}
+
+/* ── Avatar utilities ── */
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--tf-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.avatar-md {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--tf-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+/* ── Card grid ── */
+.card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.25rem;
+}
+
+/* ── Additional badge variants ── */
+.badge-primary { background: #DBEAFE; color: #1E40AF; }
+.badge-secondary { background: #F1F5F9; color: #475569; }
+.badge-success { background: #DCFCE7; color: #166534; }
+.badge-warning { background: #FEF3C7; color: #92400E; }
+.badge-danger { background: #FEE2E2; color: #991B1B; }
+
+/* ── Table utilities ── */
+.table-container {
+    overflow-x: auto;
+    border-radius: var(--tf-radius);
+    border: 1px solid var(--tf-border);
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.table th {
+    padding: 0.65rem 1rem;
+    text-align: left;
+    font-size: 0.78rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tf-text-muted);
+    border-bottom: 1px solid var(--tf-border);
+    background: var(--tf-bg);
+}
+
+.table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--tf-border);
+    vertical-align: middle;
+}
+
+.table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.table tbody tr:hover {
+    background: #F8FAFC;
+}
+
+/* ── Form utilities ── */
+.form-control {
+    width: 100%;
+    padding: 0.52rem 0.75rem;
+    border: 1px solid var(--tf-border);
+    border-radius: 8px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    color: var(--tf-text);
+    background-color: #FFFFFF;
+}
+
+.form-control:focus {
+    outline: 2px solid rgba(37, 99, 235, 0.25);
+    border-color: var(--tf-primary);
+}
+
+.form-label {
+    display: block;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 0.35rem;
+    color: var(--tf-text);
+}
+
+.form-label.required::after {
+    content: ' *';
+    color: var(--tf-danger);
+}
+
+.form-hint {
+    font-size: 0.82rem;
+    color: var(--tf-text-muted);
+    margin-top: 0.25rem;
+}
+
+.form-error {
+    font-size: 0.82rem;
+    color: var(--tf-danger);
+    margin-top: 0.25rem;
+}
+
+/* ── Button ghost variant ── */
+.btn-ghost {
+    background: transparent;
+    color: var(--tf-text);
+    border: 1px solid transparent;
+}
+
+.btn-ghost:hover {
+    background: var(--tf-bg);
+    border-color: var(--tf-border);
+}
+
+/* ── Page header layout ── */
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.page-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0 0 2px;
+    color: var(--tf-text);
+}
+
+.page-subtitle {
+    font-size: 0.9rem;
+    color: var(--tf-text-muted);
+    margin: 0;
+}
+
+/* ── Responsive card grid ── */
+@media (max-width: 640px) {
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
 @media (max-width: 960px) {
     .dashboard-grid {
         grid-template-columns: 1fr;

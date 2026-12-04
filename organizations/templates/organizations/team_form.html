@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ form_title }} | {{ organization.name }} | TaskFlow{% endblock %}
+{% block page_title %}{{ organization.name }} &mdash; {{ form_title }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ form_title }}</h1>
+    <p class="page-subtitle">{{ organization.name }}</p>
+  </div>
+  <a href="{% url 'organizations:team_list' org_slug=organization.slug %}" class="btn btn-secondary btn-sm">&larr; Back to Teams</a>
+</div>
+
+<div class="card" style="max-width:640px;">
+  <form method="post" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+      <label class="form-label{% if field.field.required %} required{% endif %}" for="{{ field.id_for_label }}">{{ field.label }}</label>
+      {{ field }}
+      {% if field.help_text %}<div class="form-hint">{{ field.help_text }}</div>{% endif %}
+      {% for error in field.errors %}<div class="form-error">{{ error }}</div>{% endfor %}
+    </div>
+    {% endfor %}
+    <div style="display:flex;gap:12px;margin-top:24px;">
+      <button type="submit" class="btn btn-primary">{{ form_title }}</button>
+      <a href="{% if team %}{% url 'organizations:team_detail' org_slug=organization.slug team_id=team.pk %}{% else %}{% url 'organizations:team_list' org_slug=organization.slug %}{% endif %}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
